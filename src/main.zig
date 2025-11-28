@@ -879,7 +879,9 @@ fn getVersionUrl(
     semantic_version: SemanticVersion,
 ) !DownloadUrl {
     if (build_options.exe == .zls) {
-        const info_url = try std.fmt.allocPrint(arena, "https://releases.zigtools.org/v1/zls/select-version?compatibility=only-runtime&zig_version={}", .{semantic_version});
+        const fmt_version = try std.fmt.allocPrint(arena, "{}", .{semantic_version});
+        const fmt_version_escaped = try std.mem.replaceOwned(u8, arena, fmt_version, "+", "%2B");
+        const info_url = try std.fmt.allocPrint(arena, "https://releases.zigtools.org/v1/zls/select-version?compatibility=only-runtime&zig_version={s}", .{fmt_version_escaped});
         const info_uri = try std.Uri.parse(info_url);
         const info_basename = try std.fmt.allocPrint(arena, "download-index-zls-{}.json", .{semantic_version});
         const index_path = try std.fs.path.join(arena, &.{ app_data_path, info_basename });
